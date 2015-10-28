@@ -4,17 +4,17 @@ Donate link: https://onesignal.com
 Tags: chrome, safari, push, push notifications, safari, chrome push, safari push, notifications, web push, notification, notify, mavericks, firefox push, android, android push, android notifications, mobile notifications, mobile, desktop notifications, gcm, push messages, onesignal
 Requires at least: 3.8
 Tested up to: 4.3.1
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Increase engagement and drive more repeat traffic to your WordPress site with push notifications. Supports Chrome and Safari.
+Increase engagement and drive more repeat traffic to your site with OneSignal push notifications! Supports Chrome, Safari, & Firefox (Alpha)
 
 == Description ==
 
-[OneSignal](https://onesignal.com) is a complete push notification solution for WordPress blogs and sites, trusted by over 6000 developers and marketers including some of the largest brands and websites in the world.
+[OneSignal](https://onesignal.com) is the first push notification service to support all 3 web browsers. We offer a complete push notification solution for WordPress blogs and sites, trusted by over 7,000 developers and marketers including some of the largest brands and websites in the world.
 
-After just a few seconds of set-up, your visitors will be able to opt-in to receive desktop push notifications when you publish a new post. OneSignal makes use of a brand new Google Chrome feature to send desktop notifications to your visitors even after they’ve left your website.
+After just a few seconds of set-up, your visitors will be able to opt-in to receive desktop push notifications when you publish a new post. OneSignal lets you send notifications to your visitors even after they’ve left your website.
 
 OneSignal makes it easy to configure when to send notifications, target notifications to specific users, and to customize the Opt-In process for your visitors.
 
@@ -22,7 +22,7 @@ Best of all, WordPress users that use OneSignal will get a FREE lifetime account
 
 Features:
 
-* Supports Chrome(Desktop & Android) and Safari(Mac OSX) Push on both HTTP and HTTPS sites.
+* Supports Chrome(Desktop & Android), Safari(Mac OSX), and Firefox (Desktop) on both HTTP and HTTPS sites.
 
 * **Automatic Notifications** - Send notifications to followers every time you publish a new post. Or set up a reminder that gets automatically sent to them if they haven’t visited for a few days.
 
@@ -45,6 +45,10 @@ Features:
 3. Follow the instructions on the new OneSignal Wordpress menu option to get started.
 
 == Changelog ==
+= 1.1.1 =
+- Firefox support.
+- OneSignal library initialization now occurs regardless of whether the window.onload event has yet to be fired or has already fired.
+
 = 1.1.0 =
 - Added Safari Mac OSX support.
 
