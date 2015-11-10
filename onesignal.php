@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name: OneSignal Push Notifications
+  * Plugin Name: OneSignal Push Notifications
  * Plugin URI: https://onesignal.com/
  * Description: 
- * Version: 1.1.1
+ * Version: 1.2.0
  * Author: OneSignal
  * Author URI: https://onesignal.com
  * License: MIT
