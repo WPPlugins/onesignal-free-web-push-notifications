@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) or die('This page may not be accessed directly.');
+
 class OneSignalWidget extends WP_Widget {
   
 	function __construct() {
@@ -41,6 +43,6 @@ class OneSignalWidget extends WP_Widget {
 	}
 }
 
-add_action('widgets_init', create_function('', 'return register_widget("OneSignalWidget");'));
+add_action('widgets_init', function(){register_widget("OneSignalWidget");});
 
 ?>
