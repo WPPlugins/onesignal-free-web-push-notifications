@@ -36,7 +36,7 @@ class OneSignal_Public
     //   /app/plugins/onesignal-free-web-push-notifications
     private static function getOneSignalPluginPath()
     {
-        $path = parse_url(ONESIGNAL_PLUGIN_URL)['path'];
+        $path = wp_parse_url(ONESIGNAL_PLUGIN_URL)['path'];
         return rtrim($path, '/');
     }
 
@@ -71,35 +71,34 @@ class OneSignal_Public
 	wp_register_script('local_sdk', 'https://localhost:3001/sdks/OneSignalSDK.js', array(), '1.0.0', array('strategy' => 'async'));
         wp_enqueue_script('local_sdk');
     } else {
-        wp_register_script('remote_sdk', 'https://cdn.onesignal.com/sdks/OneSignalSDK.js', array(), '1.0.0', array('strategy' => 'async'));
+        wp_register_script('remote_sdk', 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js', array(), '1.0.0', array('strategy' => 'defer'));
         wp_enqueue_script('remote_sdk');
     } ?>
     <script>
 
-      window.OneSignal = window.OneSignal || [];
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
 
-      OneSignal.push( function() {
+      OneSignalDeferred.push(function(OneSignal) {
+        var oneSignal_options = {};
+        window._oneSignalInitOptions = oneSignal_options;
+
         <?php
             if(array_key_exists('onesignal_sw_js', $onesignal_wp_settings)) {
                 $swScope = self::getOneSignalPluginPath() . '/sdk_files/push/onesignal/';
-                echo  "OneSignal.SERVICE_WORKER_UPDATER_PATH = 'OneSignalSDKUpdaterWorker.js';
-                      OneSignal.SERVICE_WORKER_PATH = 'OneSignalSDKWorker.js';
-                      OneSignal.SERVICE_WORKER_PARAM = { scope: '$swScope' };";
+                echo "oneSignal_options['serviceWorkerParam'] = { scope: ".wp_json_encode($swScope)." };\n";
+                echo "oneSignal_options['serviceWorkerPath'] = 'OneSignalSDKWorker.js';\n";
             } else {
-                echo 'OneSignal.SERVICE_WORKER_UPDATER_PATH = "OneSignalSDKUpdaterWorker.js.php";
-                      OneSignal.SERVICE_WORKER_PATH = "OneSignalSDKWorker.js.php";
-                      OneSignal.SERVICE_WORKER_PARAM = { scope: "/" };';
+                echo "oneSignal_options['serviceWorkerParam'] = { scope: '/' };\n";
+                echo "oneSignal_options['serviceWorkerPath'] = 'OneSignalSDKWorker.js.php';\n";
             }
         ?>
 
         <?php
         if (self::valid_for_key('default_url', $onesignal_wp_settings)) {
-            echo 'OneSignal.setDefaultNotificationUrl("'.esc_url($onesignal_wp_settings['default_url']).'");';
+            echo 'OneSignal.Notifications.setDefaultUrl("'.esc_url($onesignal_wp_settings['default_url']).'");';
         } else {
-            echo 'OneSignal.setDefaultNotificationUrl("'.esc_url(get_site_url())."\");\n";
+            echo 'OneSignal.Notifications.setDefaultUrl("'.esc_url(get_site_url())."\");\n";
         } ?>
-        var oneSignal_options = {};
-        window._oneSignalInitOptions = oneSignal_options;
 
         <?php
         echo "oneSignal_options['wordpress'] = true;\n";
@@ -142,34 +141,34 @@ class OneSignal_Public
         echo "oneSignal_options['promptOptions'] = { };\n";
         if (array_key_exists('prompt_customize_enable', $onesignal_wp_settings) && $onesignal_wp_settings['prompt_customize_enable'] === true) {
             if (self::valid_for_key('prompt_action_message', $onesignal_wp_settings)) {
-                echo "oneSignal_options['promptOptions']['actionMessage'] = \"".OneSignalUtils::decode_entities(esc_html($onesignal_wp_settings["prompt_action_message"]))."\";\n"; 
+                echo "oneSignal_options['promptOptions']['actionMessage'] = ".wp_json_encode(OneSignalUtils::decode_entities($onesignal_wp_settings["prompt_action_message"])).";\n"; 
             }
             if (self::valid_for_key('prompt_example_notification_title_desktop', $onesignal_wp_settings)) {
-                echo "oneSignal_options['promptOptions']['exampleNotificationTitleDesktop'] = \"".OneSignalUtils::decode_entities(esc_html($onesignal_wp_settings['prompt_example_notification_title_desktop']))."\";\n";
+                echo "oneSignal_options['promptOptions']['exampleNotificationTitleDesktop'] = ".wp_json_encode(OneSignalUtils::decode_entities($onesignal_wp_settings['prompt_example_notification_title_desktop'])).";\n";
             }
             if (self::valid_for_key('prompt_example_notification_message_desktop', $onesignal_wp_settings)) {
-                echo "oneSignal_options['promptOptions']['exampleNotificationMessageDesktop'] = \"".OneSignalUtils::decode_entities(esc_html($onesignal_wp_settings['prompt_example_notification_message_desktop']))."\";\n";
+                echo "oneSignal_options['promptOptions']['exampleNotificationMessageDesktop'] = ".wp_json_encode(OneSignalUtils::decode_entities($onesignal_wp_settings['prompt_example_notification_message_desktop'])).";\n";
             }
             if (self::valid_for_key('prompt_example_notification_title_mobile', $onesignal_wp_settings)) {
-                echo "oneSignal_options['promptOptions']['exampleNotificationTitleMobile'] = \"".OneSignalUtils::decode_entities(esc_html($onesignal_wp_settings['prompt_example_notification_title_mobile']))."\";\n";
+                echo "oneSignal_options['promptOptions']['exampleNotificationTitleMobile'] = ".wp_json_encode(OneSignalUtils::decode_entities($onesignal_wp_settings['prompt_example_notification_title_mobile'])).";\n";
             }
             if (self::valid_for_key('prompt_example_notification_message_mobile', $onesignal_wp_settings)) {
-                echo "oneSignal_options['promptOptions']['exampleNotificationMessageMobile'] = \"".OneSignalUtils::decode_entities(esc_html($onesignal_wp_settings['prompt_example_notification_message_mobile']))."\";\n";
+                echo "oneSignal_options['promptOptions']['exampleNotificationMessageMobile'] = ".wp_json_encode(OneSignalUtils::decode_entities($onesignal_wp_settings['prompt_example_notification_message_mobile'])).";\n";
             }
             if (self::valid_for_key('prompt_example_notification_caption', $onesignal_wp_settings)) {
-                echo "oneSignal_options['promptOptions']['exampleNotificationCaption'] = \"".OneSignalUtils::decode_entities(esc_html($onesignal_wp_settings['prompt_example_notification_caption']))."\";\n";
+                echo "oneSignal_options['promptOptions']['exampleNotificationCaption'] = ".wp_json_encode(OneSignalUtils::decode_entities($onesignal_wp_settings['prompt_example_notification_caption'])).";\n";
             }
             if (self::valid_for_key('prompt_accept_button_text', $onesignal_wp_settings)) {
-                echo "oneSignal_options['promptOptions']['acceptButtonText'] = \"".OneSignalUtils::decode_entities(esc_html($onesignal_wp_settings['prompt_accept_button_text']))."\";\n";
+                echo "oneSignal_options['promptOptions']['acceptButtonText'] = ".wp_json_encode(OneSignalUtils::decode_entities($onesignal_wp_settings['prompt_accept_button_text'])).";\n";
             }
             if (self::valid_for_key('prompt_cancel_button_text', $onesignal_wp_settings)) {
-                echo "oneSignal_options['promptOptions']['cancelButtonText'] = \"".OneSignalUtils::decode_entities(esc_html($onesignal_wp_settings['prompt_cancel_button_text']))."\";\n";
+                echo "oneSignal_options['promptOptions']['cancelButtonText'] = ".wp_json_encode(OneSignalUtils::decode_entities($onesignal_wp_settings['prompt_cancel_button_text'])).";\n";
             }
             if (self::valid_for_key('prompt_site_name', $onesignal_wp_settings)) {
-                echo "oneSignal_options['promptOptions']['siteName'] = \"".OneSignalUtils::decode_entities(esc_html($onesignal_wp_settings['prompt_site_name']))."\";\n";
+                echo "oneSignal_options['promptOptions']['siteName'] = ".wp_json_encode(OneSignalUtils::decode_entities($onesignal_wp_settings['prompt_site_name'])).";\n";
             }
             if (self::valid_for_key('prompt_auto_accept_title', $onesignal_wp_settings)) {
-                echo "oneSignal_options['promptOptions']['autoAcceptTitle'] = \"".OneSignalUtils::decode_entities(esc_html($onesignal_wp_settings['prompt_auto_accept_title']))."\";\n";
+                echo "oneSignal_options['promptOptions']['autoAcceptTitle'] = ".wp_json_encode(OneSignalUtils::decode_entities($onesignal_wp_settings['prompt_auto_accept_title'])).";\n";
             }
         }
 
@@ -189,10 +188,7 @@ class OneSignal_Public
 
             if (array_key_exists('notifyButton_showAfterSubscribed', $onesignal_wp_settings) && $onesignal_wp_settings['notifyButton_showAfterSubscribed'] !== true) {
                 echo "oneSignal_options['notifyButton']['displayPredicate'] = function() {
-              return OneSignal.isPushNotificationsEnabled()
-                      .then(function(isPushEnabled) {
-                          return !isPushEnabled;
-                      });
+              return !OneSignal.User.PushSubscription.optedIn;
             };\n";
             }
 
@@ -305,17 +301,17 @@ class OneSignal_Public
               <?php
                 }
             } else {
-                ?>
-                OneSignal.init(window._oneSignalInitOptions);
-                <?php
+              ?>
+              OneSignal.init(window._oneSignalInitOptions);
+              <?php
             }
 
             if (array_key_exists('prompt_auto_register', $onesignal_wp_settings) && $onesignal_wp_settings['prompt_auto_register'] === true) {
-                    echo "OneSignal.showSlidedownPrompt();";
+                    echo "OneSignal.Slidedown.promptPush()";
             }
 
             if (array_key_exists('use_native_prompt', $onesignal_wp_settings) && $onesignal_wp_settings['use_native_prompt'] === true) {
-                echo "OneSignal.showNativePrompt();";
+                echo "OneSignal.Notifications.requestPermission()";
             }
 
         } else {
@@ -330,9 +326,9 @@ class OneSignal_Public
 
         <?php
         if (array_key_exists('use_modal_prompt', $onesignal_wp_settings) && $onesignal_wp_settings['use_modal_prompt'] === true) {
-            echo "var oneSignalLinkClickHandler = function(event) { OneSignal.push(['registerForPushNotifications', {modalPrompt: true}]); event.preventDefault(); };";
+            echo "var oneSignalLinkClickHandler = function(event) { OneSignal.Slidedown.promptPush(); event.preventDefault(); };";
         } else {
-            echo "var oneSignalLinkClickHandler = function(event) { OneSignal.push(['registerForPushNotifications']); event.preventDefault(); };";
+            echo "var oneSignalLinkClickHandler = function(event) { OneSignal.Notifications.requestPermission(); event.preventDefault(); };";
         } ?>
         for(var i = 0; i < oneSignal_elements.length; i++)
           oneSignal_elements[i].addEventListener('click', oneSignalLinkClickHandler, false);
